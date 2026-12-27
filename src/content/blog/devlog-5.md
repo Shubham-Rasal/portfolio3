@@ -2,6 +2,8 @@
 title: "DEVLOG #5"
 slug: devlog-5
 date: 2025-06-06
+cover: ./covers/devlog-5.webp
+coverAlt: "A magnifying glass over one leaf while the roots below reach water, sun, a coin and a house"
 author: Shubham Rasal
 tags:
   - ai

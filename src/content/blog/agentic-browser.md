@@ -2,6 +2,8 @@
 title: "An Agentic Browser: What It Needs To Be"
 slug: agentic-browser
 date: 2025-05-31
+cover: ./covers/agentic-browser.webp
+coverAlt: "An arched window whose panes each look onto a different world, with a black cat on the sill"
 author: Shubham Rasal
 tags:
   - ai

@@ -2,6 +2,8 @@
 title: How I built an AI Manga Translator
 slug: ai-manga-translator
 date: 2024-12-29
+cover: ./covers/ai-manga-translator.webp
+coverAlt: "Speech bubbles floating off a manga page, their writing changing as they drift"
 author: Shubham Rasal
 tags:
   - ai

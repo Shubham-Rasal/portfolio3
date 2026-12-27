@@ -2,6 +2,8 @@
 title: Web3Compass x BYOS Experience
 slug: web3compass-byos-experience
 date: 2026-03-30
+cover: ./covers/web3compass-byos-experience.webp
+coverAlt: "Bees carrying small parcels to a honeycomb that stores honey, gems, disks and seeds"
 author: Shubham Rasal
 tags:
   - web3

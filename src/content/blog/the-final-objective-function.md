@@ -2,6 +2,8 @@
 title: The Final Objective Function
 slug: the-final-objective-function
 date: 2025-03-19
+cover: ./covers/the-final-objective-function.webp
+coverAlt: "A contour map with a traveller standing in a small basin, and a much deeper basin further along the trail"
 author: Shubham Rasal
 tags:
   - ai

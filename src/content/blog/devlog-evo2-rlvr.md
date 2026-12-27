@@ -2,6 +2,8 @@
 title: "DEVLOG: Fine-tuning Evo2 with RLVR for Regulatory DNA Design"
 slug: devlog-evo2-rlvr
 date: 2026-04-24
+cover: ./covers/devlog-evo2-rlvr.webp
+coverAlt: "A gardener on a ladder tending a DNA helix that flowers like a vine on a trellis"
 author: Shubham Rasal
 tags:
   - devlog

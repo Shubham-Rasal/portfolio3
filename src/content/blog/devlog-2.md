@@ -2,6 +2,8 @@
 title: "DEVLOG #2"
 slug: devlog-2
 date: 2024-11-07
+cover: ./covers/devlog-2.webp
+coverAlt: "A folded paper map standing up in relief, with pins that hold small messages"
 author: Shubham Rasal
 tags:
   - ai

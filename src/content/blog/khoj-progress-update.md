@@ -2,6 +2,8 @@
 title: Khoj Progress Update
 slug: khoj-progress-update
 date: 2025-09-21
+cover: ./covers/khoj-progress-update.webp
+coverAlt: "A large compass on a contour map, with four teams following trails towards it"
 author: Shubham Rasal
 tags:
   - ai

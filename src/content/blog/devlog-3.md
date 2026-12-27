@@ -2,6 +2,8 @@
 title: "DEVLOG #3"
 slug: devlog-3
 date: 2024-11-15
+cover: ./covers/devlog-3.webp
+coverAlt: "An adventure map of an island, with a dotted trail from a red hut to an X"
 author: Shubham Rasal
 tags:
   - devlog

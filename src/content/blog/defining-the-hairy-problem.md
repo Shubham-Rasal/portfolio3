@@ -2,6 +2,8 @@
 title: Defining the Hairy Problem
 slug: defining-the-hairy-problem
 date: 2026-01-10
+cover: ./covers/defining-the-hairy-problem.webp
+coverAlt: "A huge tangle of coloured threads pulled through a funnel, held up by a small figure, coming out as a few straight lines"
 author: Shubham Rasal
 tags:
   - philosophy

@@ -2,6 +2,8 @@
 title: My first blog post
 slug: blog-1
 date: 2023-06-16 
+cover: ./covers/blog-1.webp
+coverAlt: "A paper boat setting out to sea at sunrise"
 author: Shubham Rasal
 tags: []
 

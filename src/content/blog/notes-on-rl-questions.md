@@ -2,6 +2,8 @@
 title: "Notes on RL Questions"
 slug: notes-on-rl-questions
 date: 2026-06-07
+cover: ./covers/notes-on-rl-questions.webp
+coverAlt: "A cabinet of thirty-five drawers, a few open to show small glowing objects"
 author: Shubham Rasal
 tags:
   - rl

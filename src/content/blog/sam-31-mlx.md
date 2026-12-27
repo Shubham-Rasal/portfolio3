@@ -2,6 +2,8 @@
 title: From Prompt to Pixels — SAM 3.1 as a Local Video Operator
 slug: sam-31-mlx
 date: 2026-04-26
+cover: ./covers/sam-31-mlx.webp
+coverAlt: "A grey aerial view of a highway interchange where only the cars are in colour"
 author: Shubham Rasal
 tags:
   - ml

@@ -1,6 +1,8 @@
 ---
 title: "BYOA — Bring Your Own Agent"
 date: 2026-03-31
+cover: ./covers/byoa-bring-your-own-agent.webp
+coverAlt: "A person on a hill holding the strings of a dozen kites at dusk"
 author: Shubham Rasal
 tags:
   - ai

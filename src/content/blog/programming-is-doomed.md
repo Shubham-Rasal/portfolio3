@@ -2,6 +2,8 @@
 title: Programming is doomed
 slug: programming-is-doomed
 date: 2023-11-10
+cover: ./covers/programming-is-doomed.webp
+coverAlt: "Cracked keyboard keys half buried in a field at sunset, one with a flower growing from it"
 author: Shubham Rasal
 tags:
   - ai

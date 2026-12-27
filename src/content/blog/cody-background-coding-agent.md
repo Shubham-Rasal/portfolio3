@@ -1,6 +1,8 @@
 ---
 title: "Cody — my personal background coding agent"
 date: 2026-04-11
+cover: ./covers/cody-background-coding-agent.webp
+coverAlt: "A sleeping town at night with gears turning behind one lit attic window"
 author: Shubham Rasal
 tags:
   - devlog

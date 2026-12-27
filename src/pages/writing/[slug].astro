@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import { render } from "astro:content";
@@ -69,6 +70,21 @@ const ogImageUrl = new URL(`/open-graph/writing/${entry.id}.png`, Astro.site).hr
           ))
         }
       </div>
+
+      {
+        entry.data.cover && (
+          <figure class="post-cover not-prose">
+            <Image
+              src={entry.data.cover}
+              alt={entry.data.coverAlt ?? ""}
+              widths={[480, 800, 1200, 1600]}
+              sizes="(min-width: 768px) 720px, 100vw"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </figure>
+        )
+      }
 
       <Content components={{ Sidenote }}/>
     </div>

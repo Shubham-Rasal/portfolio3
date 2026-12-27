@@ -2,6 +2,8 @@
 title: "DEVLOG #4"
 slug: devlog-4
 date: 2025-02-22
+cover: ./covers/devlog-4.webp
+coverAlt: "A fan of four illustrated cards: a door, a map pin, browser windows and a speech bubble"
 author: Shubham Rasal
 tags:
   - devlog

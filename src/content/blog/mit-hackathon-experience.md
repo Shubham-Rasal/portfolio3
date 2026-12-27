@@ -2,6 +2,8 @@
 title: M# Hackathon Experience
 slug: mit-hackathon-experience
 date: 2023-10-28
+cover: ./covers/mit-hackathon-experience.webp
+coverAlt: "Glowing tents under three moons, with people working inside at night"
 author: Shubham Rasal
 tags:
   - ai

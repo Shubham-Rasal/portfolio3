@@ -2,6 +2,8 @@
 title: On Reasoning
 slug: on-reasoning
 date: 2025-02-25
+cover: ./covers/on-reasoning.webp
+coverAlt: "A head in profile with a maze for a brain, where a tiny figure with a light finds the path"
 author: Shubham Rasal
 tags:
   - ai

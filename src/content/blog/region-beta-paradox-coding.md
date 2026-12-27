@@ -1,6 +1,8 @@
 ---
 title: "The Region Beta Paradox of Modern Coding"
 date: 2026-02-26
+cover: ./covers/region-beta-paradox-coding.webp
+coverAlt: "A person with a red umbrella on a flat road in the rain, beside a steep staircase climbing to the sun"
 author: Shubham Rasal
 tags:
   - ai

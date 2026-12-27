@@ -2,6 +2,8 @@
 title: "Chasing 1.18 BPB: Parameter Golf in 10 Minutes"
 slug: parameter-golf
 date: 2026-04-30
+cover: ./covers/parameter-golf.webp
+coverAlt: "A golf ball that has bounced down a hill and stopped just past the hole"
 author: Shubham Rasal
 tags:
   - ml

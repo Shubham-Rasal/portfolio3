@@ -2,6 +2,8 @@
 title: Database choice for toy blockchain in Go
 slug: database-choice-for-toy-blockchain
 date: 2023-06-17 
+cover: ./covers/database-choice-for-toy-blockchain.webp
+coverAlt: "Three different keys and a padlock hanging from a tree of linked blocks"
 author: Shubham Rasal
 tags:
   - systems

@@ -2,6 +2,8 @@
 title: "DEVLOG #6"
 slug: devlog-6
 date: 2026-05-22
+cover: ./covers/devlog-6.webp
+coverAlt: "A DNA helix rising from an open book printed in coloured blocks"
 author: Shubham Rasal
 tags:
   - ai

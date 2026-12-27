@@ -2,6 +2,8 @@
 title: "Inside Cursor's Agent Traces"
 slug: inside-cursor-agent-traces
 date: 2026-04-11
+cover: ./covers/inside-cursor-agent-traces.webp
+coverAlt: "Cursor-shaped footprints crossing sand, one of them under a magnifying glass"
 author: Shubham Rasal
 tags:
   - ai

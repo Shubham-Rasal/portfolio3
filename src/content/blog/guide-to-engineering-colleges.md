@@ -2,6 +2,8 @@
 title: Guide to Engineering Colleges
 slug: guide-to-engineering-colleges
 date: 2025-05-05
+cover: ./covers/guide-to-engineering-colleges.webp
+coverAlt: "A person pointing up at a large tree whose branches carry different coloured leaves"
 author: Shubham Rasal
 tags: []
 ---

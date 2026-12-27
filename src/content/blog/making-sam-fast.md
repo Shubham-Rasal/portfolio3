@@ -1,6 +1,8 @@
 ---
 title: "Making a Video Editor Fast: It Was Mostly Not the Video"
 date: 2026-12-27
+cover: ./covers/making-sam-fast.webp
+coverAlt: "A hot-air balloon dropping sandbags as it climbs, trailing a long strip of film"
 tags:
   - devlog
   - performance

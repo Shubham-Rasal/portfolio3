@@ -1,6 +1,8 @@
 ---
 title: "Stop Fixing the Codebase. Fix the Agent."
 date: 2026-10-13
+cover: ./covers/stop-fixing-the-codebase-fix-the-agent.webp
+coverAlt: "A clockwork bird on a workbench with its side open to show the gears"
 tags:
   - ai
   - agents

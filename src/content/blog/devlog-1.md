@@ -2,6 +2,8 @@
 title: "DEVLOG #1"
 slug: devlog-1
 date: 2024-10-03
+cover: ./covers/devlog-1.webp
+coverAlt: "Newspapers streaming into a brass barometer whose face is half storm and half sun"
 author: Shubham Rasal
 tags:
   - devlog

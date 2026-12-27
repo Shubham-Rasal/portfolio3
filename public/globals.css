@@ -268,3 +268,23 @@ html.dark .trace-body .dim     { color: #4a4a62; }
 html.dark .trace-body .ok      { color: #6dc98a; }
 html.dark .trace-body .em      { color: #6b90d4; }
 html.dark .trace-body .ts      { color: #dbd5c0; }
+
+/* Post illustrations. The files have white paper, so multiplying them lets the
+   page background show through; dark mode puts them on their own cream sheet. */
+.post-cover {
+  margin: 1.5rem 0 2rem;
+}
+
+.post-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+html.dark .post-cover {
+  background: #f5e8d5;
+  border-radius: 6px;
+  overflow: hidden;
+  isolation: isolate;
+}

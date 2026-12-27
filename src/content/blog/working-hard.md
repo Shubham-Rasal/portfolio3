@@ -2,6 +2,8 @@
 title: Working Hard
 slug: working-hard
 date: 2025-04-10
+cover: ./covers/working-hard.webp
+coverAlt: "A farmer and an ox ploughing a wide field at sunrise"
 author: Shubham Rasal
 tags:
   - philosophy

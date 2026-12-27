@@ -2,6 +2,8 @@
 title: Designing a High-Performance OLTP Database from First Principles
 slug: tigerbeetle-oltp-design
 date: 2026-01-06
+cover: ./covers/tigerbeetle-oltp-design.webp
+coverAlt: "A tiger-striped beetle with one wing case open, showing gears and ledgers inside"
 author: Shubham Rasal
 tags:
   - systems
