@@ -27,4 +27,14 @@ const shared = { alt, widths, sizes, loading: "lazy" as const, fetchpriority: pr
 <span class:list={["art", !dark && "art--sheet", className]} {...scope}>
   <Image src={cover} class={dark && "art-light"} {...shared} />
   {dark && <Image src={dark} class="art-dark" {...shared} />}
+  {priority && (
+    <script is:inline data-astro-rerun>
+      // Lazy pictures can start seconds late, so fetch the one on show now.
+      {
+        const shown = document.documentElement.classList.contains("dark") ? ".art-dark" : ".art-light";
+        const img = document.currentScript.parentElement.querySelector(shown);
+        if (img) img.loading = "eager";
+      }
+    </script>
+  )}
 </span>
