@@ -1,12 +1,6 @@
 import { OGImageRoute } from 'astro-og-canvas';
-import { getCollection } from 'astro:content';
 
-// Dynamically generate pages object from blog collections
-const blogEntries = await getCollection('blog');
-const interactiveBlogEntries = await getCollection('interactiveBlog');
-const allBlogEntries = [...blogEntries, ...interactiveBlogEntries];
-
-// Create pages object dynamically
+// Posts have their own cards: see writing/[slug].jpg.ts
 const pages: Record<string, { title: string; description: string }> = {
   // Other pages
   'writing': {
@@ -22,15 +16,6 @@ const pages: Record<string, { title: string; description: string }> = {
     description: 'My projects page.',
   }
 };
-
-// Add all blog posts dynamically
-for (const entry of allBlogEntries) {
-  const slug = entry.id;
-  pages[`writing/${slug}`] = {
-    title: entry.data.title,
-    description: entry.data.tags.join(', '),
-  };
-}
 
 export const { getStaticPaths, GET } = OGImageRoute({
   // Tell us the name of your dynamic route segment.
