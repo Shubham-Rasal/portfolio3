@@ -77,25 +77,25 @@ Export used a real `<video>` element in headless Chrome, seeking to each frame. 
 Then came the full project, and it was back at 13. No better than the old export.
 
 <figure>
-  <svg viewBox="0 0 760 236" role="img" aria-label="Frames exported per second. 20-second slice: 15 with the old export, 56 with the new one. Full project: 13 with the old export, 13 with the new one, 36 when only nearby items are mounted." style="width:100%;height:auto;display:block;">
-    <text x="0" y="16" fill="currentColor" font-size="14" font-weight="600">20-second slice of the project</text>
-    <text x="250" y="43" text-anchor="end" fill="currentColor" font-size="14">Old export</text>
-    <path d="M262 28 h119 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-119 z" fill="currentColor" fill-opacity="0.35"><title>Old export: 15 frames per second</title></path>
-    <text x="393" y="44" fill="currentColor" font-size="14" font-weight="600">15</text>
-    <text x="250" y="73" text-anchor="end" fill="currentColor" font-size="14">New export</text>
-    <path d="M262 58 h455 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-455 z" fill="#2a78d6" ><title>New export: 56 frames per second</title></path>
-    <text x="729" y="74" fill="currentColor" font-size="14" font-weight="600">56</text>
-    <text x="0" y="118" fill="currentColor" font-size="14" font-weight="600">The full project</text>
-    <text x="250" y="145" text-anchor="end" fill="currentColor" font-size="14">Old export</text>
-    <path d="M262 130 h103 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-103 z" fill="currentColor" fill-opacity="0.35"><title>Old export: 13 frames per second</title></path>
-    <text x="377" y="146" fill="currentColor" font-size="14" font-weight="600">13</text>
-    <text x="250" y="175" text-anchor="end" fill="currentColor" font-size="14">New export</text>
-    <path d="M262 160 h103 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-103 z" fill="#2a78d6" ><title>New export: 13 frames per second</title></path>
-    <text x="377" y="176" fill="currentColor" font-size="14" font-weight="600">13</text>
-    <text x="250" y="205" text-anchor="end" fill="currentColor" font-size="14">New, only nearby items</text>
-    <path d="M262 190 h291 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-291 z" fill="#2a78d6" ><title>New, only nearby items: 36 frames per second</title></path>
-    <text x="565" y="206" fill="currentColor" font-size="14" font-weight="600">36</text>
-    <path d="M262 24 V84 M262 126 V216" stroke="currentColor" stroke-opacity="0.4" fill="none"></path>
+  <svg viewBox="0 0 480 220" role="img" aria-label="Frames exported per second. 20-second slice: 15 with the old export, 56 with the new one. Full project: 13 with the old export, 13 with the new one, 36 when only nearby items are mounted." style="width:100%;max-width:600px;height:auto;display:block;">
+    <text x="0" y="15" fill="currentColor" font-size="14" font-weight="600">20-second slice</text>
+    <text x="152" y="41" text-anchor="end" fill="currentColor" font-size="14">Old export</text>
+    <path d="M160 26 h71 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-71 z" fill="currentColor" fill-opacity="0.35"><title>Old export: 15 frames per second</title></path>
+    <text x="242" y="42" fill="currentColor" font-size="14" font-weight="600">15</text>
+    <text x="152" y="69" text-anchor="end" fill="currentColor" font-size="14">New export</text>
+    <path d="M160 54 h276 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-276 z" fill="#2a78d6"><title>New export: 56 frames per second</title></path>
+    <text x="447" y="70" fill="currentColor" font-size="14" font-weight="600">56</text>
+    <text x="0" y="110" fill="currentColor" font-size="14" font-weight="600">Full project</text>
+    <text x="152" y="136" text-anchor="end" fill="currentColor" font-size="14">Old export</text>
+    <path d="M160 121 h61 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-61 z" fill="currentColor" fill-opacity="0.35"><title>Old export: 13 frames per second</title></path>
+    <text x="232" y="137" fill="currentColor" font-size="14" font-weight="600">13</text>
+    <text x="152" y="164" text-anchor="end" fill="currentColor" font-size="14">New export</text>
+    <path d="M160 149 h61 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-61 z" fill="#2a78d6"><title>New export: 13 frames per second</title></path>
+    <text x="232" y="165" fill="currentColor" font-size="14" font-weight="600">13</text>
+    <text x="152" y="192" text-anchor="end" fill="currentColor" font-size="14">New, nearby only</text>
+    <path d="M160 177 h176 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-176 z" fill="#2a78d6"><title>New, nearby only: 36 frames per second</title></path>
+    <text x="347" y="193" fill="currentColor" font-size="14" font-weight="600">36</text>
+    <path d="M160 22 V80 M160 117 V203" stroke="currentColor" stroke-opacity="0.4" fill="none"></path>
   </svg>
   <figcaption>Frames exported per second. Higher is better.</figcaption>
 </figure>
