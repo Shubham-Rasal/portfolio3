@@ -3,13 +3,13 @@ import { MdEmail } from "react-icons/md";
 import Layout from "../layouts/Layout.astro";
 import { Github, Twitter } from "lucide-react";
 
+const currentProject = {
+  title: "Sam",
+  description: "a video editor you talk to. Say the edit and Sam makes it, inside Claude Code, Codex or Cursor",
+  url: "https://samedits.dev",
+};
+
 const recentProjects = [
-  {
-    title: "sam",
-    description:
-      "An AI-native video editor that works with your claude code, opencode, codex, etc to edit videos by prompting",
-    github: "https://sam.shubhamrasal.com",
-  },
   {
     title: "open-conductor",
     description: "A desktop app that lets you run and manage multiple local AI coding agents side by side.",
@@ -37,6 +37,19 @@ const recentProjects = [
         <ul class="list-disc ml-6 text-base space-y-2">
           <li>currently SWE @ <span class="font-semibold text-emerald-600 dark:text-emerald-400">Oracle</span>
             <li>it @ <span class="font-semibold text-amber-600 dark:text-amber-400">NITK</span></li>
+          <li>
+            currently building{" "}
+            <a
+              href={currentProject.url}
+              class="font-semibold hover:underline"
+              style="color: var(--lw-link)"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {currentProject.title}
+            </a>
+            <span style="color: var(--lw-muted)"> — {currentProject.description}</span>
+          </li>
           <li>prev: SWE intern @ <span class="font-semibold text-emerald-600 dark:text-emerald-400">Oracle</span>
               — Built a workflow visualisation engine (FlowGenie) for the SRE team, moved UI to React, made things smoother for everyone.</li>
           <li class="italic">recently:</li>

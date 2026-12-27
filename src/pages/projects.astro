@@ -1,12 +1,15 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import projects from "../content/projects/projects.json";
-import { Github, GithubIcon } from "lucide-react";
+import CurrentProject from "../components/CurrentProject.astro";
+
+const currentProjects = projects.filter((p) => p.current);
+const otherProjects = projects.filter((p) => !p.current);
 
 /** @type {{[key: string]: any[]}} */
 let categories = Object.create(null);
-for (let i = 0; i < projects.length; i++) {
-  const project = projects[i];
+for (let i = 0; i < otherProjects.length; i++) {
+  const project = otherProjects[i];
   const cat = project.category && project.category.trim() ? project.category : 'Uncategorized';
   if (!categories[cat]) categories[cat] = [];
   categories[cat].push(project);
@@ -20,6 +23,7 @@ for (let i = 0; i < projects.length; i++) {
       <p class="text-sm mb-10" style="color: var(--lw-muted)">
         A selection of recent builds and experiments.
       </p>
+      {currentProjects.map((project) => <CurrentProject project={project} />)}
       {Object.entries(categories).map(([cat, projs]) => {
         const arr = projs;
         return (

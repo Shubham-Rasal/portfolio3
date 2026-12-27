@@ -1,12 +1,22 @@
 [
   {
     "index": 20,
-    "title": "sam",
-    "description": "Edit videos by describing what you want — an AI agent handles the cuts, transitions, and effects.",
+    "title": "Sam",
+    "description": "A video editor you talk to. Say the edit and Sam makes it, inside Claude Code, Codex or Cursor. There's a Mac app too, if you want a timeline.",
     "github": "https://github.com/Shubham-Rasal/sam",
-    "live": "https://sam.shubhamrasal.com",
+    "live": "https://samedits.dev",
     "active": true,
-    "category": "Recent"
+    "current": true,
+    "category": "Recent",
+    "media": {
+      "video": "sam",
+      "videoAlt": "A talking-head clip being edited by request: captions, a wall of text behind the speaker, a day counter, big titles and a warm colour grade.",
+      "images": [
+        { "file": "sam-agent.webp", "alt": "Sam inside Claude Code, cutting dead air and captioning a coffee video on request", "caption": "Ask in your agent" },
+        { "file": "sam-mac-app.webp", "alt": "The Sam Mac app with an agent sidebar, clip library, preview and timeline", "caption": "Or use the timeline" },
+        { "file": "sam-site.webp", "alt": "The samedits.dev homepage", "caption": "samedits.dev" }
+      ]
+    }
   },
   {
     "index": 21,
