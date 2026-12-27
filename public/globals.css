@@ -275,14 +275,29 @@ html.dark .trace-body .ts      { color: #dbd5c0; }
   margin: 1.5rem 0 2rem;
 }
 
-.post-cover img {
+.post-thumb {
+  display: block;
+  flex: none;
+  width: 104px;
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 640px) {
+  .post-thumb {
+    width: 176px;
+  }
+}
+
+.post-cover img,
+.post-thumb img {
   display: block;
   width: 100%;
   height: auto;
   mix-blend-mode: multiply;
 }
 
-html.dark .post-cover {
+html.dark .post-cover,
+html.dark .post-thumb {
   background: #f5e8d5;
   border-radius: 6px;
   overflow: hidden;
