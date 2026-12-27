@@ -18,7 +18,6 @@ interface Props {
 
 const { project } = Astro.props;
 const { media } = project;
-const url = project.live ?? project.github;
 
 const files = import.meta.glob<{ default: ImageMetadata }>("../assets/projects/*.webp", { eager: true });
 const images = (media?.images ?? []).map((image) => {
@@ -28,18 +27,18 @@ const images = (media?.images ?? []).map((image) => {
 });
 ---
 
-<section class="w-full mb-12" data-current-project>
-  <div class="flex items-center justify-between mb-2">
-    <h2 class="text-xs uppercase tracking-[0.2em]" style="color: var(--lw-muted)">Current</h2>
-    {media && (
-      <button type="button" class="video-toggle lw-sans" data-video-toggle>Play</button>
-    )}
-  </div>
+<section class="part" data-current-project>
+  <h2 class="part-name">{project.title}</h2>
+  <div>
+    <p class="about">{project.description}</p>
+    <p class="links">
+      {project.live && <a href={project.live} target="_blank" rel="noopener noreferrer">{new URL(project.live).host}</a>}
+      {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
+      {media && <button type="button" data-video-toggle>Play</button>}
+    </p>
 
-  {media && (
-    <div class="current-media mb-4">
+    {media && (
       <video
-        class="block w-full h-auto rounded-lg"
         width="1280"
         height="720"
         poster={`/projects/${media.video}-poster.webp`}
@@ -53,78 +52,88 @@ const images = (media?.images ?? []).map((image) => {
         <source src={`/projects/${media.video}.webm`} type="video/webm; codecs=av01.0.05M.08" />
         <source src={`/projects/${media.video}.mp4`} type="video/mp4" />
       </video>
-    </div>
-  )}
+    )}
 
-  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-    <a
-      href={url}
-      class="text-2xl font-semibold hover:underline"
-      style="color: var(--lw-text)"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      {project.title}
-    </a>
-    <div class="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.15em]">
-      {project.live && (
-        <a href={project.live} class="hover:underline" style="color: var(--lw-link)" target="_blank" rel="noopener noreferrer">
-          Live
-        </a>
-      )}
-      {project.github && (
-        <a href={project.github} class="hover:underline" style="color: var(--lw-link)" target="_blank" rel="noopener noreferrer">
-          GitHub
-        </a>
-      )}
-    </div>
+    {images.length > 0 && (
+      <ul>
+        {images.map((image) => (
+          <li>
+            <a href={image.src.src} target="_blank" rel="noopener noreferrer">
+              <Image
+                src={image.src}
+                alt={image.alt}
+                widths={[480, 768, 1200]}
+                sizes="(min-width: 1040px) 225px, (min-width: 720px) 22vw, calc(100vw - 40px)"
+                class="shot"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <p class="muted">{image.caption}</p>
+          </li>
+        ))}
+      </ul>
+    )}
   </div>
-  <p class="mt-1 text-base" style="color: var(--lw-muted)">{project.description}</p>
-
-  {images.length > 0 && (
-    <ul class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
-      {images.map((image) => (
-        <li>
-          <a href={image.src.src} class="block" target="_blank" rel="noopener noreferrer">
-            <Image
-              src={image.src}
-              alt={image.alt}
-              widths={[480, 768, 1200]}
-              sizes="(min-width: 800px) 245px, (min-width: 640px) 30vw, calc(100vw - 2rem)"
-              class="current-shot w-full rounded-md object-cover"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-          <p class="mt-1.5 text-sm" style="color: var(--lw-muted)">{image.caption}</p>
-        </li>
-      ))}
-    </ul>
-  )}
 </section>
 
 <style>
-  .current-media video,
-  .current-shot {
-    border: 1px solid var(--lw-code-border);
-    background: var(--lw-code-bg);
+  .about {
+    max-width: 35em;
+    text-wrap: pretty;
   }
-  .current-shot {
-    aspect-ratio: 16 / 10;
-    object-position: top;
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    padding: 6px 0 14px;
+    font: 16px/1.5 var(--lw-sans);
   }
-  .video-toggle {
-    min-height: 2rem;
-    padding: 0 0.25rem;
-    font-size: 0.875rem;
+
+  .links > * {
+    padding: 8px 0;
+  }
+
+  .links button {
+    margin-left: auto;
+    color: var(--lw-muted);
+  }
+
+  .links button:hover {
     color: var(--lw-link);
   }
-  .video-toggle:hover {
-    text-decoration: underline;
+
+  video,
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
   }
-  .video-toggle:focus-visible {
-    outline: 2px solid var(--lw-link);
-    outline-offset: 2px;
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  .shot {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  li p {
+    margin-top: 8px;
+    font-size: 19px;
+  }
+
+  @media (max-width: 720px) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
 

@@ -111,7 +111,7 @@ const HierarchySimulator = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-4 bg-white rounded-lg shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200">
+    <div className="max-w-4xl mx-auto p-4 bg-[#faf4e6] rounded-lg shadow-[0_4px_16px_rgba(15,23,42,0.12)] border border-slate-200">
       <div className="text-center mb-4">
         <h2 className="text-2xl font-bold text-slate-800 mb-2">Social Hierarchy Simulation</h2>
         <p className="text-sm text-slate-600">Watch how different systems affect social harmony and value creation</p>

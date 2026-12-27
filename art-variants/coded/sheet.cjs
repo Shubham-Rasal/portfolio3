@@ -1,0 +1,3 @@
+const sharp=require('../../node_modules/sharp'),fs=require('fs');const n=fs.readdirSync('out').filter(f=>f.endsWith('.png')).sort();
+(async()=>{const w=640,h=360,L=34,g=14,c=[];for(let i=0;i<n.length;i++){const x=g+(i%3)*(w+g),y=g+Math.floor(i/3)*(h+L+g);c.push({input:await sharp('out/'+n[i]).resize(w,h).toBuffer(),left:x,top:y});c.push({input:Buffer.from(`<svg width="${w}" height="${L}"><text x="2" y="23" font-family="Georgia" font-size="19" fill="#3a2f28">${n[i].slice(0,-4)}</text></svg>`),left:x,top:y+h})}
+await sharp({create:{width:3*w+4*g,height:Math.ceil(n.length/3)*(h+L+g)+g,channels:3,background:'#f5e8d5'}}).composite(c).jpeg({quality:88}).toFile('all-covers.jpg')})()

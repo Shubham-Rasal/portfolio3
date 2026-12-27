@@ -1,101 +1,334 @@
 ---
-import { MdEmail } from "react-icons/md";
+import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
-import { Github, Twitter } from "lucide-react";
+import PostArt from "../components/PostArt.astro";
+import heroArt from "../content/blog/covers/stop-fixing-the-codebase-fix-the-agent.webp";
+import { formatMonth } from "../utils/dateFormat";
 
-const currentProject = {
-  title: "Sam",
-  description: "a video editor you talk to. Say the edit and Sam makes it, inside Claude Code, Codex or Cursor",
-  url: "https://samedits.dev",
-};
+const posts = [...(await getCollection("blog")), ...(await getCollection("interactiveBlog"))];
 
-const recentProjects = [
-  {
-    title: "open-conductor",
-    description: "A desktop app that lets you run and manage multiple local AI coding agents side by side.",
-    github: "https://github.com/Shubham-Rasal/open-conductor",
-  },
-] as const;
+// Each post, told as the thing it found out.
+const notes = [
+  { slug: "stop-fixing-the-codebase-fix-the-agent", text: "If the agent keeps getting it wrong, fix the agent, not the codebase." },
+  { slug: "devlog-6", text: "Speculative decoding made a DNA model 10 to 13% slower on a T4." },
+  { slug: "parameter-golf", text: "My ten-minute language model beat 12 of 19 leaderboard entries,", footnoted: "then missed the size limit by 360 KB." },
+  { slug: "inside-cursor-agent-traces", text: "Cursor logs every chunk of code its AI writes. Mine had 86,763." },
+  { slug: "sam-31-mlx", text: "A segmentation model will count the cars on a highway if you ask in English." },
+  { slug: "memetic-desire", text: "None of my desires are my own." },
+  { slug: "the-final-objective-function", text: "A genome is closer to a model’s source code than to its weights." },
+].map((note) => {
+  const post = posts.find((p) => p.id === note.slug);
+  if (!post) throw new Error(`Home page note points at a missing post: ${note.slug}`);
+  return { ...note, date: post.data.date, cover: post.data.cover };
+});
+
+const projects = [
+  { title: "open-conductor", url: "https://github.com/Shubham-Rasal/open-conductor", text: "Runs several coding agents side by side on your machine." },
+  { title: "radix-mlp-mlx", url: "https://github.com/Shubham-Rasal/radix-mlp-mlx", text: "Trains and runs neural networks fully on a Mac." },
+  { title: "Agent Nexus Protocol", url: "https://agent-nexus-protocol.vercel.app/", text: "Lets agents discover each other and work together." },
+  { title: "fairy", url: "https://github.com/Shubham-Rasal/fairy", text: "Fills in the gaps in your Obsidian notes." },
+];
+
+const work = [
+  { title: "Oracle, member of technical staff", text: "2025 to now. AI agents for the database metrics team." },
+  { title: "Maximal Studios, founding engineer", text: "2024 to 2025. Outreach and client automation." },
+  { title: "Oracle, intern", text: "2024. FlowGenie, a visual workflow builder for operations teams." },
+  { title: "NIT Karnataka, B.Tech in information technology", text: "2025" },
+];
 ---
 
+<Layout
+  title="Shubham Rasal"
+  description="Shubham Rasal builds AI agents at Oracle, and Sam, a video editor you talk to."
+>
+  <div class="page">
+    <div class="intro">
+      <h1>
+        I build AI agents at Oracle, and <a href="https://samedits.dev">Sam</a>, a video editor you talk to. When I
+        find something out, I write it down.
+      </h1>
+      <PostArt
+        class="intro-art"
+        slug="stop-fixing-the-codebase-fix-the-agent"
+        cover={heroArt}
+        alt="A clockwork bird on a workbench with its side open to show the gears"
+        widths={[500, 750, 1000]}
+        sizes="(min-width: 860px) 500px, calc(100vw - 40px)"
+        priority
+      />
+    </div>
+
+    <main class="parts">
+      <section class="part">
+        <h2 class="part-name notes-name">Notes</h2>
+        <div>
+          {notes.map((note) => (
+            <a class="note" href={`/writing/${note.slug}`}>
+              <span>{note.text}{note.footnoted && <><sup>1</sup> {note.footnoted}</>}</span>
+              <time datetime={note.date.toISOString()}>{formatMonth(note.date)}</time>
+              {/* The first post's picture is already at the top of the page. */}
+              {note.cover && note.cover.src !== heroArt.src && (
+                <PostArt class="note-art" slug={note.slug} cover={note.cover} widths={[220, 440]} sizes="216px" />
+              )}
+            </a>
+          ))}
+          <p class="all"><a href="/writing">All {posts.length} posts</a></p>
+          <p class="footnote muted"><sup>1</sup> Scored before compressing it to fit. It did not fit.</p>
+        </div>
+      </section>
+
+      <section class="part">
+        <h2 class="part-name">Sam</h2>
+        <div>
+          <p class="sam">
+            Say the edit and Sam makes it, inside Claude Code, Codex or Cursor. I recently made it much faster, and
+            <a href="/writing/making-sam-fast">most of the slowness wasn’t the video</a>.
+          </p>
+          <figure class="race" data-race>
+            <div class="race-bars">
+              <span>Before</span>
+              <div><div class="bar" style="width: 100%; --run: 7.6s; background: var(--lw-bar)"></div></div>
+              <span class="time">76 s</span>
+              <span>After</span>
+              <div><div class="bar" style="width: 32.9%; --run: 2.5s; background: var(--lw-link)"></div></div>
+              <span class="time">25 s</span>
+            </div>
+            <figcaption class="muted">
+              <span>Exporting 30 seconds of a 15-minute project on an M4 Pro.</span>
+              <button type="button">Race them at 10× speed</button>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="part">
+        <h2 class="part-name">Other projects</h2>
+        <ul class="projects">
+          {projects.map(({ title, url, text }) => (
+            <li><a href={url}>{title}</a><span class="muted">{text}</span></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="part">
+        <h2 class="part-name">Work</h2>
+        <ul class="work">
+          {work.map(({ title, text }) => <li>{title}<span class="muted">{text}</span></li>)}
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <a href="mailto:bluequbits@gmail.com">bluequbits@gmail.com</a>
+      <a href="https://github.com/Shubham-Rasal">GitHub</a>
+      <a href="https://x.com/bluequbit">X</a>
+      <a href="/resume.pdf">Résumé</a>
+    </footer>
+  </div>
+</Layout>
+
 <style>
-  html, body {
-    overflow: hidden;
-    height: 100%;
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 40px;
+    padding: clamp(36px, 5vw, 64px) 0 clamp(56px, 7vw, 96px);
   }
-  :global(.dark) .tree-bg {
-    opacity: 0.05 !important;
+
+  h1 {
+    flex: 1 1 400px;
+    max-width: 480px;
+    font-size: clamp(36px, 3.7vw, 50px);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+
+  h1 a {
+    text-underline-offset: 0.12em;
+  }
+
+  .intro-art {
+    flex: 1 1 320px;
+    min-width: 0;
+    max-width: 500px;
+    -webkit-mask-image: linear-gradient(#000 82%, transparent 99%);
+    mask-image: linear-gradient(#000 82%, transparent 99%);
+  }
+
+  :global(html.dark) .intro-art {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .notes-name {
+    padding-top: 13px;
+  }
+
+  .note {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 84px;
+    gap: 2px 32px;
+    padding: 13px 0;
+    text-decoration: none;
+    text-wrap: pretty;
+  }
+
+  .note time {
+    text-align: right;
+    font: 15px/1.9 var(--lw-sans);
+    color: var(--lw-muted);
+  }
+
+  .note-art {
+    position: absolute;
+    top: -8px;
+    right: calc(100% + 32px);
+    width: min(216px, 30%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s;
+  }
+
+  .note:hover .note-art,
+  .note:focus-visible .note-art {
+    opacity: 1;
+  }
+
+  sup {
+    font-size: 0.62em;
+    line-height: 0;
+  }
+
+  .all {
+    padding-top: 13px;
+  }
+
+  .footnote {
+    padding-top: 22px;
+    font-size: 18px;
+  }
+
+  .sam {
+    max-width: 35em;
+    text-wrap: pretty;
+  }
+
+  .race {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  .race-bars {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) 48px;
+    align-items: center;
+    gap: 6px 12px;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .bar {
+    height: 10px;
+    transform-origin: 0 50%;
+  }
+
+  .racing .bar {
+    animation: run var(--run) linear;
+  }
+
+  @keyframes run {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .time {
+    text-align: right;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 24px;
+    font-size: 19px;
+  }
+
+  figcaption button {
+    padding: 9px 0;
+    color: var(--lw-text);
+    text-decoration: underline;
+    text-decoration-color: var(--lw-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  figcaption button:hover {
+    color: var(--lw-link);
+  }
+
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 26px 32px;
+  }
+
+  .work {
+    display: grid;
+    gap: 18px;
+  }
+
+  li span {
+    display: block;
+    text-wrap: balance;
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 28px;
+    padding-bottom: clamp(32px, 4vw, 56px);
+    font: 16px/1.5 var(--lw-sans);
+  }
+
+  footer a {
+    padding: 10px 0;
+  }
+
+  @media (max-width: 720px) {
+    .note {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .note time {
+      text-align: left;
+    }
+
+    .note-art {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    figcaption button {
+      display: none;
+    }
   }
 </style>
 
-<Layout title="About">
-  <main class="flex flex-col items-center justify-start w-full h-screen overflow-hidden p-2 pt-8 text-center relative">
-    <img src="/tree-bg.png" alt="" class="tree-bg" aria-hidden="true" style="position: fixed; width: 120%; max-width: none; bottom: -25%; right: -15%; top: auto; left: auto; opacity: 0.1; pointer-events: none; z-index: 0;" />
-    <div class="flex flex-col items-center w-full max-w-2xl" style="position: relative; z-index: 1;">
-      <h1 class="text-3xl font-bold mb-8" style="color: var(--lw-text)">Shubham Rasal</h1>
-      <section class="w-full text-left mb-8 space-y-2" style="color: var(--lw-text)">
-        <ul class="list-disc ml-6 text-base space-y-2">
-          <li>currently SWE @ <span class="font-semibold text-emerald-600 dark:text-emerald-400">Oracle</span>
-            <li>it @ <span class="font-semibold text-amber-600 dark:text-amber-400">NITK</span></li>
-          <li>
-            currently building{" "}
-            <a
-              href={currentProject.url}
-              class="font-semibold hover:underline"
-              style="color: var(--lw-link)"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {currentProject.title}
-            </a>
-            <span style="color: var(--lw-muted)"> — {currentProject.description}</span>
-          </li>
-          <li>prev: SWE intern @ <span class="font-semibold text-emerald-600 dark:text-emerald-400">Oracle</span>
-              — Built a workflow visualisation engine (FlowGenie) for the SRE team, moved UI to React, made things smoother for everyone.</li>
-          <li class="italic">recently:</li>
-          <ul class="ml-6 list-[circle] text-md space-y-2">
-            {recentProjects.map((project) => (
-              <li>
-                <a
-                  href={project.github}
-                  class="font-semibold hover:underline"
-                  style="color: var(--lw-link)"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {project.title}
-                </a>
-                <span style="color: var(--lw-muted)"> — {project.description}</span>
-              </li>
-            ))}
-          </ul>
-          <li>prev: Back End Developer @ <span class="font-semibold text-emerald-600 dark:text-emerald-400">Shortsqueeze</span> — Built APIs, auth, and a doc parser in Go. Made things fast with concurrency.</li>
-          <li class="italic">
-            my core values
-            <ul class="ml-6 mt-2 list-[circle] text-md not-italic space-y-2">
-              <li>high agency and a maniacal sense of urgency</li>
-            </ul>
-          </li>
-        </ul>
-      </section>
-      <div class="flex flex-row w-full justify-start gap-4 mb-8">
-        <a href="mailto:bluequbits@gmail.com" class="hover:scale-110 transition" style="color: var(--lw-link)">
-          <MdEmail className="h-6 w-6" />
-        </a>
-        <a href="https://github.com/Shubham-Rasal" class="hover:scale-110 transition" style="color: var(--lw-link)">
-          <Github className="h-6 w-6" />
-        </a>
-        <a href="https://x.com/bluequbit" class="hover:scale-110 transition" style="color: var(--lw-link)">
-          <Twitter className="h-6 w-6" />
-        </a>
-      </div>
-      <div class="w-full">
-        <a href="/projects" class="hover:underline" style="color: var(--lw-muted)">see what i've built →</a>  or
-        <a href="/writing" class="hover:underline" style="color: var(--lw-muted)">read my writing →</a>
-      </div>
-     
-      
-    </div>
-  </main>
-</Layout>
-
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const race = document.querySelector<HTMLElement>("[data-race]");
+    race?.querySelector("button")?.addEventListener("click", () => {
+      race.classList.remove("racing");
+      void race.offsetWidth; // let the bars reset, so pressing again restarts them
+      race.classList.add("racing");
+    });
+  });
+</script>

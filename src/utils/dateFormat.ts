@@ -55,3 +55,11 @@ export function formatDateMedium(date: Date): string {
     dateStyle: "medium",
   }).format(d);
 }
+
+/** "Apr 2026" */
+export const formatMonth = (date: Date) =>
+  date.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+
+/** "27 Dec 2026", or "27 December 2026" */
+export const formatDay = (date: Date, month: "short" | "long" = "short") =>
+  date.toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric", timeZone: "UTC" });

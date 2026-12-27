@@ -1,15 +1,20 @@
 ---
-
 import { ClientRouter } from "astro:transitions";
 
 export interface Props {
   title: string;
+  description?: string;
   ogImage?: string;
 }
 
-const { title, ogImage } = Astro.props;
+const { title, description = "Shubham Rasal", ogImage } = Astro.props;
 
-// import SpeedInsights from "@vercel/speed-insights/astro";
+const links = [
+  { href: "/writing", label: "Writing" },
+  { href: "/projects", label: "Projects" },
+  { href: "/reading", label: "Reading" },
+];
+const path = Astro.url.pathname.replace(/\/$/, "");
 ---
 
 <!doctype html>
@@ -24,7 +29,7 @@ const { title, ogImage } = Astro.props;
         document.documentElement.classList.add('dark');
       }
     </script>
-    <meta name="description" content="Shubham Rasal" />
+    <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width" />
     <link rel="icon" type="image/svg+xml" href="/code.svg" />
     <link
@@ -41,83 +46,52 @@ const { title, ogImage } = Astro.props;
     <meta property="og:image" content={ogImage || "/preview.png"} />
     {ogImage && <meta name="twitter:card" content="summary_large_image" />}
     <meta name="google-site-verification" content="xcfPLYm2QbAGmBNI4r4k6BEDQnTpTWgWtsltzZvl7cE" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"
+    />
     <link rel="stylesheet" href="/globals.css" />
-    <!-- <SpeedInsights /> -->
     <title>{title}</title>
     <ClientRouter />
   </head>
-  <body
-    class="min-h-screen w-full mx-auto top-0 z-[-2]"
-    style="color: var(--lw-text)"
-  >
-    <div
-      class="sticky top-0 z-10 w-full p-2 flex items-center h-16 justify-center bg-transparent"
-    >
-      <nav class="p-1 flex w-auto text-sm" style="color: var(--lw-muted)">
-        <div class="p-2 font-semibold rounded-full mx-1">
-          <a href="/" style="color: var(--lw-text)">About</a>
-        </div>
-        <div class="flex font-normal">
-          <div class="p-2 items-center flex rounded-full mx-2">
-            <a href="/projects">Projects</a>
-          </div>
-          <div class="p-2 items-center flex rounded-full mx-2">
-            <a href="/writing">Writing</a>
-          </div>
-          <div class="p-2 items-center flex rounded-full mx-2">
-            <a href="/reading">Reading</a>
-          </div>
-        </div>
-        <button
-          id="theme-toggle"
-          aria-label="Toggle dark mode"
-          class="ml-4 p-2 rounded-full transition-colors"
-          style="color: var(--lw-muted)"
-        >
+  <body>
+    <header class="page site-header">
+      <a href="/" class="site-name" aria-current={path === "" ? "page" : undefined}>Shubham Rasal</a>
+      <nav>
+        {links.map(({ href, label }) => (
+          <a href={href} aria-current={path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined}>{label}</a>
+        ))}
+        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="theme-toggle">
           <!-- Sun (shown in dark mode) -->
-          <svg id="icon-sun" class="hidden dark:block" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="hidden dark:block" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
           </svg>
           <!-- Moon (shown in light mode) -->
-          <svg id="icon-moon" class="block dark:hidden" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="block dark:hidden" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
           </svg>
         </button>
       </nav>
-    </div>
+    </header>
     <slot />
     <script>
       function applyTheme() {
         const saved = localStorage.getItem('theme');
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (saved === 'dark' || (!saved && prefersDark)) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
+        document.documentElement.classList.toggle('dark', saved === 'dark' || (!saved && prefersDark));
       }
 
-      function bindToggle() {
-        const btn = document.getElementById('theme-toggle');
-        if (!btn) return;
-        // Remove old listener by cloning
-        const fresh = btn.cloneNode(true) as HTMLElement;
-        btn.parentNode!.replaceChild(fresh, btn);
-        fresh.addEventListener('click', () => {
-          const isDark = document.documentElement.classList.toggle('dark');
-          localStorage.setItem('theme', isDark ? 'dark' : 'light');
-        });
-      }
-
-      // Initial run
-      applyTheme();
-      bindToggle();
-
-      // Re-run after every view transition
-      document.addEventListener('astro:after-swap', () => {
-        applyTheme();
-        bindToggle();
+      // The header is replaced on every view transition, so listen higher up.
+      document.addEventListener('click', (event) => {
+        if (!(event.target as Element).closest('#theme-toggle')) return;
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
       });
+
+      applyTheme();
+      document.addEventListener('astro:after-swap', applyTheme);
     </script>
   </body>
 </html>

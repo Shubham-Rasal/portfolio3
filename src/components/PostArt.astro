@@ -1,0 +1,30 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+/* A post's illustration, with its dark-mode copy (covers/dark, made by
+   art-variants/coded/dark.py). Both are lazy, so the hidden one never downloads.
+   Put masks and fades on this element, not a wrapper: a wrapper would stop the
+   paper blending into the page. `scope` carries the parent's scoped styles. */
+interface Props {
+  slug: string;
+  cover: ImageMetadata;
+  alt?: string;
+  widths: number[];
+  sizes: string;
+  class?: string;
+  priority?: boolean;
+  [scope: `data-astro-cid-${string}`]: unknown;
+}
+
+const { slug, cover, alt = "", widths, sizes, class: className, priority, ...scope } = Astro.props;
+
+const darkCovers = import.meta.glob<{ default: ImageMetadata }>("../content/blog/covers/dark/*.webp", { eager: true });
+const dark = darkCovers[`../content/blog/covers/dark/${slug}.webp`]?.default;
+const shared = { alt, widths, sizes, loading: "lazy" as const, fetchpriority: priority ? ("high" as const) : undefined };
+---
+
+<span class:list={["art", !dark && "art--sheet", className]} {...scope}>
+  <Image src={cover} class={dark && "art-light"} {...shared} />
+  {dark && <Image src={dark} class="art-dark" {...shared} />}
+</span>

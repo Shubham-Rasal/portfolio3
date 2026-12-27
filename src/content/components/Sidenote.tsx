@@ -30,8 +30,8 @@ export default function Sidenote({ note, children, side = "right" }: SidenotePro
   return (
     <span>
       <span
-        className="hidden lg:flex items-start gap-2 text-sm text-slate-500 italic leading-snug"
-        style={floatStyle}
+        className="hidden min-[1240px]:flex items-start gap-2 text-[17px] italic leading-snug"
+        style={{ ...floatStyle, color: "var(--lw-muted)" }}
       >
         {isRight ? (
           <>
@@ -53,7 +53,7 @@ export default function Sidenote({ note, children, side = "right" }: SidenotePro
           </>
         )}
       </span>
-      <span className="border-b border-dotted border-slate-400">{children}</span>
+      <span className="border-b border-dotted border-[color:var(--lw-underline)]">{children}</span>
     </span>
   );
 }

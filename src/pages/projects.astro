@@ -3,73 +3,69 @@ import Layout from "../layouts/Layout.astro";
 import projects from "../content/projects/projects.json";
 import CurrentProject from "../components/CurrentProject.astro";
 
-const currentProjects = projects.filter((p) => p.current);
-const otherProjects = projects.filter((p) => !p.current);
+type Project = { title: string; description: string; live?: string; github?: string; category?: string };
 
-/** @type {{[key: string]: any[]}} */
-let categories = Object.create(null);
-for (let i = 0; i < otherProjects.length; i++) {
-  const project = otherProjects[i];
-  const cat = project.category && project.category.trim() ? project.category : 'Uncategorized';
-  if (!categories[cat]) categories[cat] = [];
-  categories[cat].push(project);
+const categories = new Map<string, Project[]>();
+for (const project of projects.filter((p) => !p.current) as Project[]) {
+  const name = project.category?.trim() || "Other";
+  categories.set(name, [...(categories.get(name) ?? []), project]);
 }
 ---
 
-<Layout title="Projects">
-  <main class="flex flex-col items-center justify-center w-full flex-1 px-4 pt-20 text-left">
-    <div class="flex flex-col w-full max-w-3xl">
-      <h1 class="text-3xl font-bold mb-2" style="color: var(--lw-text)">Projects</h1>
-      <p class="text-sm mb-10" style="color: var(--lw-muted)">
-        A selection of recent builds and experiments.
-      </p>
-      {currentProjects.map((project) => <CurrentProject project={project} />)}
-      {Object.entries(categories).map(([cat, projs]) => {
-        const arr = projs;
-        return (
-          (arr && (arr as any[]).length > 0) && (
-            <section class="w-full mb-10">
-              <h2 class="text-xs uppercase tracking-[0.2em] mb-4" style="color: var(--lw-muted)">
-                {cat || "Other"}
-              </h2>
-              <ul class="space-y-4 text-sm">
-                {(arr as any[]).map((project) => (
-                  <li class="border-b pb-3 last:border-b-0 last:pb-0" style="border-color: var(--lw-border)">
-                    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      {project.live || project.github ? (
-                        <a
-                          href={project.live ? project.live : project.github}
-                          class="text-base font-semibold hover:underline"
-                          style="color: var(--lw-text)"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {project.title}
-                        </a>
-                      ) : (
-                        <span class="text-base font-semibold" style="color: var(--lw-text)">{project.title}</span>
-                      )}
-                      <div class="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.15em]" style="color: var(--lw-muted)">
-                        {project.live && (
-                          <a href={project.live} class="hover:underline" style="color: var(--lw-link)" target="_blank" rel="noopener noreferrer">
-                            Live
-                          </a>
-                        )}
-                        {project.github && (
-                          <a href={project.github} class="hover:underline" style="color: var(--lw-link)" target="_blank" rel="noopener noreferrer">
-                            GitHub
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                    <p class="mt-1 text-sm" style="color: var(--lw-muted)">{project.description}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        );
-      })}
+<Layout title="Projects" description="Recent builds and experiments by Shubham Rasal.">
+  <main class="page">
+    <header class="page-title">
+      <h1>Projects</h1>
+      <p>A selection of recent builds and experiments.</p>
+    </header>
+
+    <div class="parts">
+      {projects.filter((p) => p.current).map((project) => <CurrentProject project={project} />)}
+      {[...categories].map(([name, items]) => (
+        <section class="part">
+          <h2 class="part-name">{name}</h2>
+          <ul class="items">
+            {items.map(({ title, description, live, github }) => (
+              <li>
+                <h3>{live || github ? <a href={live || github} target="_blank" rel="noopener noreferrer">{title}</a> : title}</h3>
+                {live && github && (
+                  <a class="source" href={github} target="_blank" rel="noopener noreferrer" aria-label={`${title} on GitHub`}>GitHub</a>
+                )}
+                <p class="muted">{description}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   </main>
 </Layout>
+
+<style>
+  .items {
+    display: grid;
+    gap: 24px;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 32px;
+    align-items: baseline;
+  }
+
+  p {
+    grid-column: 1;
+    max-width: 33em;
+    text-wrap: pretty;
+  }
+
+  .source {
+    font: 15px/1.4 var(--lw-sans);
+    color: var(--lw-muted);
+  }
+
+  .source:hover {
+    color: var(--lw-link);
+  }
+</style>

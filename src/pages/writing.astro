@@ -1,203 +1,177 @@
 ---
-import type { ImageMetadata } from "astro";
-import { Image } from "astro:assets";
-import Layout from "../layouts/Layout.astro";
-
+import PostArt from "../components/PostArt.astro";
 import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
 import { extractExcerpt } from "../utils/excerpt";
-import { formatDate } from "../utils/dateFormat";
+import { formatDay } from "../utils/dateFormat";
 
-interface BlogPost {
-  slug?: string;
-  id?: string;
-  body?: string;
-  data: {
-    title: string;
-    date: Date;
-    tags?: string[];
-    cover?: ImageMetadata;
-  };
-}
-
-const allBlogPosts: BlogPost[] = await getCollection("blog");
-const allInteractiveBlogPosts: BlogPost[] = await getCollection("interactiveBlog");
-
-const allPosts = [...allBlogPosts, ...allInteractiveBlogPosts];
-allPosts.sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
+const posts = [...(await getCollection("blog")), ...(await getCollection("interactiveBlog"))].sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
-
-const allTags = Array.from(
-  new Set(allPosts.flatMap((post) => post.data.tags || []))
-).sort();
+const tags = Array.from(new Set(posts.flatMap((post) => post.data.tags))).sort();
 ---
 
-<Layout title="Writing">
-  <main class="max-w-2xl mx-auto px-5 sm:px-6 py-10 sm:py-12">
-    <header class="mb-8 sm:mb-10">
-      <h1 class="font-serif text-2xl sm:text-[1.65rem] font-normal tracking-tight mb-2" style="color: var(--lw-text)">
-        Writing
-      </h1>
-      <p class="lw-sans text-sm leading-relaxed" style="color: var(--lw-muted)">
-        Posts and notes, newest first.
-      </p>
+<Layout title="Writing" description="Posts and notes by Shubham Rasal, newest first.">
+  <main class="page">
+    <header class="page-title">
+      <h1>Writing</h1>
+      <p>Posts and notes, newest first.</p>
     </header>
 
-    <div id="filter-section" class="mb-8">
-      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-2">
-        <span class="text-[11px] font-medium uppercase tracking-[0.16em] shrink-0" style="color: var(--lw-muted)">Tags</span>
-        <div class="flex flex-wrap gap-x-3 gap-y-1">
-          <button type="button" data-tag="" class="tag-filter tag-filter--nav lw-sans text-[13px] font-medium" style="color: var(--lw-text)">
-            All
-          </button>
-          {allTags.map((tag) => (
-            <button type="button" data-tag={tag} class="tag-filter tag-filter--nav lw-sans text-[13px] transition-colors" style="color: var(--lw-muted)">
-              {tag}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div id="filter-status" class="mt-3 text-[13px] hidden" style="color: var(--lw-muted)" />
+    <div class="filters" role="group" aria-label="Filter by tag">
+      <button type="button" class="tag" data-tag="" aria-pressed="true">All</button>
+      {tags.map((tag) => <button type="button" class="tag" data-tag={tag} aria-pressed="false">{tag}</button>)}
     </div>
+    <p id="filter-status" class="muted" role="status"></p>
 
-    <ul class="border-t divide-y list-none p-0 m-0" style="border-color: var(--lw-border)">
-      {
-        allPosts.map((post, i) => (
-          <li class="post-item py-4" data-tags={JSON.stringify(post.data.tags || [])} style="border-color: var(--lw-border)">
-            <article class="flex items-start gap-4 sm:gap-5">
-              {post.data.cover && (
-                <a href={`/writing/${post.slug || post.id}`} class="post-thumb" tabindex="-1" aria-hidden="true">
-                  <Image
-                    src={post.data.cover}
-                    alt=""
-                    widths={[200, 400, 600]}
-                    sizes="(min-width: 640px) 176px, 104px"
-                    loading={i < 6 ? "eager" : "lazy"}
-                  />
-                </a>
-              )}
-              <div class="min-w-0 flex-1">
-              <a href={`/writing/${post.slug || post.id}`} class="block group no-underline text-inherit">
-                <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                  <div class="min-w-0 flex-1">
-                    <h2 class="font-serif text-[1.05rem] sm:text-[1.08rem] font-normal leading-snug transition-colors" style="color: var(--lw-text)">
-                      {post.data.title}
-                    </h2>
-                    <p class="mt-1 text-[13px] leading-relaxed" style="color: var(--lw-muted)">
-                      {extractExcerpt(post.body || "", 120)}
-                    </p>
-                  </div>
-                  <time class="lw-sans shrink-0 text-[13px] tabular-nums sm:pt-0.5" style="color: var(--lw-muted)" datetime={post.data.date.toISOString()}>
-                    {formatDate(post.data.date)}
-                  </time>
-                </div>
-              </a>
-              {post.data.tags && post.data.tags.length > 0 && (
-                <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-                  {post.data.tags.map((tag: string) => (
-                    <button type="button" data-tag={tag} class="tag-filter tag-filter--inline lw-sans cursor-pointer border-0 bg-transparent p-0 text-left text-[12px] transition-colors" style="color: var(--lw-muted)">
-                      {tag}
-                    </button>
-                  ))}
-                </div>
-              )}
-              </div>
-            </article>
-          </li>
-        ))
-      }
+    <ul class="posts">
+      {posts.map((post) => (
+        <li class="post-item" data-tags={JSON.stringify(post.data.tags)}>
+          {post.data.cover && (
+            <a href={`/writing/${post.id}`} class="thumb" tabindex="-1" aria-hidden="true">
+              <PostArt slug={post.id} cover={post.data.cover} widths={[240, 480, 720]} sizes="(min-width: 720px) 220px, 104px" />
+            </a>
+          )}
+          <div class="entry">
+            <h2><a href={`/writing/${post.id}`}>{post.data.title}</a></h2>
+            <time datetime={post.data.date.toISOString()}>{formatDay(post.data.date)}</time>
+            <p class="muted">{extractExcerpt(post.body ?? "", 120)}</p>
+          </div>
+        </li>
+      ))}
     </ul>
   </main>
-
-  <script>
-    const BASE_NAV = "tag-filter tag-filter--nav lw-sans text-[13px] transition-colors";
-    const ACTIVE_NAV = `${BASE_NAV} font-medium text-slate-900`;
-    const INACTIVE_NAV = `${BASE_NAV} text-slate-500 hover:text-slate-800`;
-
-    function updateFilter(selectedTag: string) {
-      const posts = document.querySelectorAll(".post-item");
-      const filterStatus = document.getElementById("filter-status");
-
-      let visibleCount = 0;
-
-      posts.forEach((post) => {
-        const postElement = post as HTMLElement;
-        let tags: string[] = [];
-
-        try {
-          tags = JSON.parse(postElement.dataset.tags || "[]");
-        } catch {
-          tags = [];
-        }
-
-        if (!selectedTag || tags.includes(selectedTag)) {
-          postElement.style.removeProperty("display");
-          visibleCount++;
-        } else {
-          postElement.style.display = "none";
-        }
-      });
-
-      const filterSection = document.getElementById("filter-section");
-      if (filterSection) {
-        const topFilterButtons =
-          filterSection.querySelectorAll(".tag-filter--nav");
-        topFilterButtons.forEach((btn) => {
-          const button = btn as HTMLButtonElement;
-          const btnTag = button.dataset.tag || "";
-          button.className =
-            btnTag === selectedTag ? ACTIVE_NAV : INACTIVE_NAV;
-        });
-      }
-
-      if (filterStatus) {
-        if (selectedTag) {
-          filterStatus.textContent = `Showing ${visibleCount} post${visibleCount !== 1 ? "s" : ""} tagged "${selectedTag}"`;
-          filterStatus.classList.remove("hidden");
-        } else {
-          filterStatus.classList.add("hidden");
-        }
-      }
-
-      const url = new URL(window.location.href);
-      if (selectedTag) {
-        url.searchParams.set("tag", selectedTag);
-      } else {
-        url.searchParams.delete("tag");
-      }
-      window.history.pushState({}, "", url.toString());
-    }
-
-    function initFilter() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const tagFromUrl = urlParams.get("tag");
-      if (tagFromUrl) {
-        updateFilter(tagFromUrl);
-      }
-    }
-
-    function handleFilterClick(e: Event) {
-      e.preventDefault();
-      const btn = e.currentTarget as HTMLButtonElement;
-      const tag = btn.dataset.tag || "";
-      updateFilter(tag);
-    }
-
-    function attachEventListeners() {
-      document.querySelectorAll(".tag-filter").forEach((button) => {
-        button.removeEventListener("click", handleFilterClick);
-        button.addEventListener("click", handleFilterClick);
-      });
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      initFilter();
-      attachEventListeners();
-    });
-
-    document.addEventListener("astro:page-load", () => {
-      initFilter();
-      attachEventListeners();
-    });
-  </script>
 </Layout>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    font: 15px/1.4 var(--lw-sans);
+  }
+
+  .tag {
+    padding: 8px 0;
+    color: var(--lw-muted);
+    transition: color 0.15s;
+  }
+
+  .tag:hover {
+    color: var(--lw-link);
+  }
+
+  .tag[aria-pressed="true"] {
+    color: var(--lw-text);
+    text-decoration: underline;
+    text-decoration-color: var(--lw-underline);
+    text-underline-offset: 0.3em;
+  }
+
+  #filter-status {
+    min-height: 1.4em;
+    padding-top: 10px;
+    font-size: 19px;
+  }
+
+  .posts {
+    display: grid;
+    gap: clamp(32px, 4vw, 44px);
+    padding: clamp(16px, 2vw, 28px) 0 clamp(80px, 9vw, 120px);
+  }
+
+  .post-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 32px;
+    align-items: center;
+  }
+
+  .post-item[hidden] {
+    display: none;
+  }
+
+  .entry {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 32px;
+    align-items: baseline;
+  }
+
+  h2 {
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+  }
+
+  h2 a {
+    text-decoration-color: transparent;
+  }
+
+  time {
+    font: 15px/1.4 var(--lw-sans);
+    color: var(--lw-muted);
+  }
+
+  .entry p {
+    max-width: 33em;
+    font-size: 20px;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 720px) {
+    .post-item {
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .entry {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    h2 {
+      font-size: 22px;
+    }
+
+    .entry p {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  function showTag(selected: string) {
+    let count = 0;
+    document.querySelectorAll<HTMLElement>(".post-item").forEach((post) => {
+      const tags: string[] = JSON.parse(post.dataset.tags || "[]");
+      post.hidden = selected !== "" && !tags.includes(selected);
+      if (!post.hidden) count++;
+    });
+    document.querySelectorAll<HTMLButtonElement>(".tag").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.tag === selected));
+    });
+    const status = document.getElementById("filter-status");
+    if (status) status.textContent = selected ? `${count} post${count === 1 ? "" : "s"} tagged “${selected}”` : "";
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    if (!document.querySelector(".tag")) return;
+    showTag(new URLSearchParams(location.search).get("tag") ?? "");
+
+    document.querySelectorAll<HTMLButtonElement>(".tag").forEach((button) => {
+      button.addEventListener("click", () => {
+        const tag = button.dataset.tag ?? "";
+        showTag(tag);
+        const url = new URL(location.href);
+        if (tag) url.searchParams.set("tag", tag);
+        else url.searchParams.delete("tag");
+        // Keep Astro's own history state, or its Back button handling breaks.
+        history.replaceState(history.state, "", url);
+      });
+    });
+  });
+</script>

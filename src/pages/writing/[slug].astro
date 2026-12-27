@@ -1,142 +1,134 @@
 ---
-import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
+import PostArt from "../../components/PostArt.astro";
+import { getCollection, render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
-import { render } from "astro:content";
-import { getEntry } from "astro:content";
-import { formatDateMedium } from "../../utils/dateFormat";
+import { formatDay } from "../../utils/dateFormat";
+import { extractExcerpt } from "../../utils/excerpt";
+import { readingMinutes } from "../../utils/readingTime";
 import Sidenote from "../../content/components/Sidenote.tsx";
 
 export async function getStaticPaths() {
-  const blogEntries = await getCollection("blog");
-  const interactiveBlogEntries = await getCollection("interactiveBlog");
-  const blogEntriesWithId = blogEntries.filter((entry) => entry.id);
-  const interactiveBlogEntriesWithId = interactiveBlogEntries.filter(
-    (entry) => entry.id
-  );
-  const allEntries = [...blogEntriesWithId, ...interactiveBlogEntriesWithId];
-  allEntries.sort(
-    (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-  );
-  return allEntries.map((entry) => ({
-    // Use the entry id to create the path
-    params: { slug: entry.id },
-    props: { entry },
-  }));
+  const entries = [...(await getCollection("blog")), ...(await getCollection("interactiveBlog"))];
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
-// 2. For your template, you can get the entry directly from the prop
 const { entry } = Astro.props;
-const post = await getEntry(entry.collection, entry.id);
-if (post === undefined) {
-  return Astro.redirect("/404");
-}
-const { Content } = await render(post);
+const { title, date, tags, cover, coverAlt } = entry.data;
+const { Content, headings } = await render(entry);
 
-// Construct the OG image URL for this blog post
+// Contents list: the post's top heading level, when there are enough to be useful.
+const topDepth = Math.min(...headings.map((h) => h.depth));
+const sections = headings.filter((h) => h.depth === topDepth);
+
 const ogImageUrl = new URL(`/open-graph/writing/${entry.id}.jpg`, Astro.site).href;
-
 ---
 
-<Layout title={entry.data.title} ogImage={ogImageUrl}>
-  <article
-    class="px-6 sm:px-6 py-2 sm:py-16 lg:py-12 mx-auto max-w-6xl text-lg text-slate-800"
-  >
-    <button class="my-8 py-8 flex text-slate-600 hover:text-slate-900">
-      <a href="/writing" class="text-inherit"> &larr; Back to writing</a>
-    </button>
-    <div
-      class="mx-auto sm:px-6 max-w-3xl prose prose-slate prose-lg prose-headings:text-slate-900 prose-headings:font-semibold prose-headings:leading-tight prose-headings:tracking-tight prose-a:text-blue-700 prose-img:rounded-md prose-img:shadow-lg mt-8"
-    >
-      <h1
-        class="text-xl sm:text-3xl font-bold leading-tight tracking-tight my-4"
-      >
-        {entry.data.title}
-      </h1>
-      <p class="text-slate-500">
-        {formatDateMedium(entry.data.date)}
+<Layout title={title} description={extractExcerpt(entry.body ?? "", 160)} ogImage={ogImageUrl}>
+  <main>
+    <header class:list={["post-head", !cover && "post-head--plain"]}>
+      {cover && (
+        <PostArt
+          class="art--vignette"
+          slug={entry.id}
+          cover={cover}
+          alt={coverAlt}
+          widths={[480, 800, 1200, 1800]}
+          sizes="(min-width: 940px) 900px, calc(100vw - 40px)"
+          priority
+        />
+      )}
+      <h1>{title}</h1>
+      <p>
+        <time datetime={date.toISOString()}>{formatDay(date, "long")}</time>, {readingMinutes(entry.body ?? "")} minute read
       </p>
+      {tags.length > 0 && (
+        <div class="post-tags">
+          {tags.map((tag) => <a href={`/writing?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}
+        </div>
+      )}
+    </header>
 
-
-      <div class="flex flex-wrap my-4">
-        {
-          entry.data.tags.map((tag: any) => (
-            <a 
-              href={`/writing?tag=${encodeURIComponent(tag)}`}
-              class="text-sm font-semibold text-slate-700 mr-2 bg-slate-200 px-2 py-1 rounded-md hover:bg-slate-300 transition-colors"
-            >
-              {tag}
-            </a>
-          ))
-        }
+    <div class="post-cols">
+      {sections.length >= 3 && (
+        <nav class="toc" aria-label="Contents">
+          {sections.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+        </nav>
+      )}
+      <div class="post-main">
+        <article class="post">
+          <Content components={{ Sidenote }} />
+        </article>
+        <div class="giscus mt-16"></div>
       </div>
-
-      {
-        entry.data.cover && (
-          <figure class="post-cover not-prose">
-            <Image
-              src={entry.data.cover}
-              alt={entry.data.coverAlt ?? ""}
-              widths={[480, 800, 1200, 1600]}
-              sizes="(min-width: 768px) 720px, 100vw"
-              loading="eager"
-              fetchpriority="high"
-            />
-          </figure>
-        )
-      }
-
-      <Content components={{ Sidenote }}/>
     </div>
+  </main>
 
-    <div class="comment giscus mt-8"></div>
-  </article>
   <script>
-    document.querySelectorAll('pre').forEach((pre) => {
-      const wrapper = document.createElement('div');
-      wrapper.style.cssText = 'position:relative';
-      pre.parentNode!.insertBefore(wrapper, pre);
-      wrapper.appendChild(pre);
+    const svg = (shape: string) =>
+      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`;
+    const COPY = svg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>');
+    const DONE = svg('<polyline points="20 6 9 17 4 12"/>');
 
-      const btn = document.createElement('button');
-      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
-      btn.title = 'Copy code';
-      btn.style.cssText = 'position:absolute;top:0.5rem;right:0.5rem;padding:0.3rem;background:transparent;border:none;cursor:pointer;color:#94a3b8;border-radius:4px;display:flex;align-items:center;transition:color 0.15s';
+    document.addEventListener("astro:page-load", () => {
+      document.querySelectorAll<HTMLPreElement>(".post pre").forEach((pre) => {
+        if (pre.parentElement?.dataset.code) return;
+        const wrapper = document.createElement("div");
+        wrapper.dataset.code = "true";
+        wrapper.style.position = "relative";
+        pre.before(wrapper);
 
-      btn.addEventListener('mouseenter', () => btn.style.color = '#475569');
-      btn.addEventListener('mouseleave', () => {
-        if (!btn.dataset.copied) btn.style.color = '#94a3b8';
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-code";
+        btn.title = "Copy code";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = COPY;
+        btn.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(pre.querySelector("code")?.innerText ?? pre.innerText);
+          btn.innerHTML = DONE;
+          btn.dataset.copied = "true";
+          setTimeout(() => {
+            btn.innerHTML = COPY;
+            delete btn.dataset.copied;
+          }, 2000);
+        });
+        wrapper.append(pre, btn);
       });
-
-      btn.addEventListener('click', async () => {
-        const code = pre.querySelector('code')?.innerText ?? pre.innerText;
-        await navigator.clipboard.writeText(code);
-        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
-        btn.style.color = '#16a34a';
-        btn.dataset.copied = 'true';
-        setTimeout(() => {
-          btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
-          btn.style.color = '#94a3b8';
-          delete btn.dataset.copied;
-        }, 2000);
-      });
-
-      wrapper.appendChild(btn);
     });
   </script>
-  <script
-    src="https://giscus.app/client.js"
-    data-repo="Shubham-Rasal/portfolio2"
-    data-repo-id="R_kgDOJuFwsQ"
-    data-category="General"
-    data-category-id="DIC_kwDOJuFwsc4Ce1nf"
-    data-mapping="pathname"
-    data-strict="0"
-    data-reactions-enabled="1"
-    data-emit-metadata="1"
-    data-input-position="top"
-    data-theme="preferred_color_scheme"
-    data-lang="en"
-    crossorigin="anonymous"
-    async></script>
+  <script>
+    const theme = () => (document.documentElement.classList.contains("dark") ? "transparent_dark" : "light");
+
+    // Loaded by hand so comments also appear on the second post of a visit:
+    // the page router runs a given script tag only once.
+    document.addEventListener("astro:page-load", () => {
+      const box = document.querySelector(".giscus");
+      if (!box || box.childElementCount) return;
+      const script = document.createElement("script");
+      script.src = "https://giscus.app/client.js";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      Object.assign(script.dataset, {
+        repo: "Shubham-Rasal/portfolio2",
+        repoId: "R_kgDOJuFwsQ",
+        category: "General",
+        categoryId: "DIC_kwDOJuFwsc4Ce1nf",
+        mapping: "pathname",
+        strict: "0",
+        reactionsEnabled: "1",
+        emitMetadata: "1",
+        inputPosition: "top",
+        theme: theme(),
+        lang: "en",
+      });
+      document.body.append(script);
+    });
+
+    // Keep the comment box in step with the site's own light/dark button.
+    new MutationObserver(() => {
+      document
+        .querySelector<HTMLIFrameElement>("iframe.giscus-frame")
+        ?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
+    }).observe(document.documentElement, { attributeFilter: ["class"] });
+  </script>
 </Layout>

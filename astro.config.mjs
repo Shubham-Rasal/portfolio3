@@ -10,6 +10,7 @@ import remarkToc from 'remark-toc';
 import vercel from '@astrojs/vercel';
 
 import mdx from '@astrojs/mdx';
+import rehypeTables from './src/plugins/rehypeTables.mjs';
 import cursorTracesThemeRaw from './src/themes/cursor-traces.json';
 /** @type {any} */
 const cursorTracesTheme = cursorTracesThemeRaw;
@@ -24,11 +25,12 @@ export default defineConfig({
     syntaxHighlight: 'shiki',
     shikiConfig: {
       themes: {
-        light: 'github-light',
+        light: 'github-light-high-contrast',
         dark: cursorTracesTheme,
       },
     },
     remarkPlugins: [remarkToc],
+    rehypePlugins: [rehypeTables],
   },
 
   adapter: vercel({

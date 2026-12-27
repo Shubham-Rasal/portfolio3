@@ -1,163 +1,560 @@
-@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:wght@400;600;700&display=swap");
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
+/* Damp beige canvas. The two texture layers are drawn by code and tile without
+   seams: a woven cloth, multiplied over soft pools of dried water. */
 :root {
-  --lw-bg: #f5e8d5;
-  --lw-bg-end: #e8ddd5;
-  /* Fenced code / diagram blocks: warm sand, slightly deeper than page */
-  --lw-code-bg: #fdf7f0;
-  --lw-code-border: #ede4d6;
-  --lw-text: #1f2937;
-  --lw-muted: #6b7280;
-  --lw-link: #1d4ed8;
-  --lw-link-hover: #1e40af;
-  --lw-border: #e2e8f0;
-  --lw-serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype",
-    "Times New Roman", serif;
-  --lw-sans: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  --lw-bg: #e8dcc7;
+  --lw-weave: url("/textures/canvas-weave.webp");
+  --lw-wash: url("/textures/canvas-wash.webp");
+  --lw-text: #1d1a16;
+  --lw-muted: #5c5244;
+  --lw-link: #17595a;
+  --lw-underline: #a08f74;
+  --lw-border: #cdbda1;
+  --lw-bar: #b5a489;
+  /* Code sits on a lighter patch so the syntax colours stay readable. */
+  --lw-code-bg: rgba(255, 251, 240, 0.45);
+  --lw-code-border: #d6c8ae;
+  --lw-serif: "Crimson Pro", "Iowan Old Style", Georgia, serif;
+  --lw-sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --lw-mono: "JetBrains Mono", Menlo, monospace;
+  color-scheme: light;
+}
+
+html.dark {
+  --lw-bg: #221e18;
+  --lw-weave: url("/textures/canvas-weave-dark.webp");
+  --lw-wash: url("/textures/canvas-wash-dark.webp");
+  --lw-text: #eae0cd;
+  --lw-muted: #b3a68f;
+  --lw-link: #86c3bb;
+  --lw-underline: #7b6e59;
+  --lw-border: #453d31;
+  --lw-bar: #766a56;
+  --lw-code-bg: rgba(12, 9, 6, 0.42);
+  --lw-code-border: #3a332a;
+  color-scheme: dark;
 }
 
 html {
-  transition: background-color 1s ease;
-  background-color: var(--lw-bg-end);
+  background-color: var(--lw-bg);
+  -webkit-text-size-adjust: 100%;
 }
 
-/* Catppuccin Mocha dark theme */
-html.dark {
-  --lw-bg: #1e1e2e;
-  --lw-bg-end: #181825;
-  --lw-code-bg: #313244;
-  --lw-code-border: #45475a;
-  --lw-text: #cdd6f4;
-  --lw-muted: #a6adc8;
-  --lw-link: #89b4fa;
-  --lw-link-hover: #b4befe;
-  --lw-border: transparent;
-}
-
-body {
-  font-family: var(--lw-serif);
-  background: linear-gradient(to bottom right, var(--lw-bg), var(--lw-bg-end));
-  background-attachment: fixed;
+/* "html body" so Tailwind's reset, which loads later, can't undo it. */
+html body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--lw-weave) 0 0 / 720px, var(--lw-wash) 50% 0 / 1440px var(--lw-bg);
+  background-blend-mode: multiply, normal;
   color: var(--lw-text);
+  font-family: var(--lw-serif);
+  font-size: 22px;
+  line-height: 1.36;
+  -webkit-font-smoothing: antialiased;
 }
 
-*, *::before, *::after {
-  transition: background-color 1s ease, color 1s ease, border-color 1s ease;
+::selection {
+  color: #1d1a16;
+  background-color: #cbb489;
 }
 
-a {
+body a {
+  color: var(--lw-text);
+  text-decoration: underline;
+  text-decoration-color: var(--lw-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.15s;
+}
+
+body a:hover {
   color: var(--lw-link);
+  text-decoration-color: currentColor;
 }
 
-a:hover {
-  color: var(--lw-link-hover);
+:where(a, button, pre):focus-visible {
+  outline: 2px solid var(--lw-link);
+  outline-offset: 4px;
 }
 
-nav,
 .lw-sans {
   font-family: var(--lw-sans);
 }
 
-nav a {
-  color: inherit;
-  transition: color 0.15s;
+.muted {
+  color: var(--lw-muted);
 }
 
-nav a:hover {
-  color: var(--lw-text);
-  text-decoration: underline;
+/* ── Page frame ── */
+.page {
+  max-width: 1136px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5vw, 48px);
 }
 
-::selection {
-  color: #1f2937;
-  background-color: #d4bfa0;
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 32px;
+  padding-top: clamp(20px, 3vw, 36px);
+  padding-bottom: 0;
+  font: 16px/1.5 var(--lw-sans);
 }
 
-/*
- * Tailwind Typography (prose-slate) uses a dark <pre> surface by default.
- * Light sand panel for code / diagram blocks (distinct from page cream).
- */
-.prose.prose-slate {
-  --tw-prose-pre-bg: var(--lw-code-bg);
-  --tw-prose-pre-code: #1e293b;
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
 }
 
-/* Don't let prose override Shiki's per-token colors */
-.prose.prose-slate pre.astro-code code {
-  color: inherit;
+.site-header a {
+  padding: 10px 0;
+  text-decoration-color: transparent;
 }
 
-.prose.prose-slate pre {
+.site-header nav a[aria-current] {
+  text-decoration-color: var(--lw-underline);
+}
+
+.site-name {
+  font-weight: 500;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -14px 0 -10px;
+  color: var(--lw-muted);
+}
+
+.theme-toggle:focus-visible {
+  outline-offset: -8px;
+  border-radius: 50%;
+}
+
+.theme-toggle:hover {
+  color: var(--lw-link);
+}
+
+.page-title {
+  padding: clamp(48px, 7vw, 88px) 0 clamp(40px, 5vw, 64px);
+}
+
+.page-title h1 {
+  font-size: clamp(38px, 4vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.page-title p {
+  margin-top: 10px;
+  color: var(--lw-muted);
+}
+
+/* A section: its name in the left quarter, its contents in the rest. */
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(64px, 8.5vw, 112px);
+  padding-bottom: clamp(80px, 9vw, 120px);
+}
+
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 20px 32px;
+}
+
+.part-name {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+
+@media (max-width: 720px) {
+  .part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Illustrations ──
+   The light files have white paper, multiplied so the cloth shows through the
+   paint. Dark mode swaps in copies with the paper cut away. */
+.art {
+  display: block;
+  mix-blend-mode: multiply;
+}
+
+.art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.art .art-dark,
+html.dark .art .art-light {
+  display: none;
+}
+
+html.dark .art .art-dark {
+  display: block;
+}
+
+.art--vignette {
+  -webkit-mask-image: radial-gradient(closest-side, #000 52%, transparent 97%);
+  mask-image: radial-gradient(closest-side, #000 52%, transparent 97%);
+}
+
+html.dark .art {
+  mix-blend-mode: normal;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* A picture with no dark copy yet: a plain sheet of cream paper. */
+html.dark .art--sheet {
+  isolation: isolate;
+  background: #e2d5bd;
+}
+
+html.dark .art--sheet img {
+  mix-blend-mode: multiply;
+}
+
+/* ── Posts ── */
+.post-head {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 12px 20px 0;
+  text-align: center;
+}
+
+.post-head h1 {
+  max-width: 680px;
+  margin: 4px auto 0;
+  font-size: clamp(38px, 4vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Dark-mode pictures have a hard edge, so the title needs more room. */
+html.dark .post-head .art + h1 {
+  margin-top: 28px;
+}
+
+.post-head--plain h1 {
+  margin-top: clamp(48px, 7vw, 88px);
+}
+
+.post-head p {
+  margin-top: 18px;
+  color: var(--lw-muted);
+}
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 18px;
+  margin-top: 6px;
+  font: 15px/1.4 var(--lw-sans);
+}
+
+.post-tags a {
+  padding: 8px 0;
+  color: var(--lw-muted);
+  text-decoration-color: transparent;
+}
+
+.post-tags a:hover {
+  color: var(--lw-link);
+  text-decoration-color: currentColor;
+}
+
+.post-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 660px) minmax(0, 1fr);
+  column-gap: 56px;
+  max-width: 1384px;
+  margin: 0 auto;
+  padding: clamp(40px, 5vw, 72px) 20px clamp(80px, 9vw, 128px);
+}
+
+.post-main {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.toc {
+  position: sticky;
+  top: 40px;
+  grid-column: 1;
+  align-self: start;
+  justify-self: end;
+  width: min(210px, 100%);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  font: 15px/1.35 var(--lw-sans);
+}
+
+.toc a {
+  display: block;
+  padding: 7px 0;
+  color: var(--lw-muted);
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--lw-link);
+}
+
+.post {
+  position: relative;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+/* Child selectors keep these off the interactive figures some posts embed. */
+.post > p,
+.post > ul,
+.post > ol,
+.post > blockquote {
+  margin: 0 0 0.95em;
+  text-wrap: pretty;
+}
+
+.post > h2,
+.post > h3,
+.post > h4 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  scroll-margin-top: 32px;
+}
+
+.post > h2 {
+  margin: 1.7em 0 0.55em;
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.post > h3 {
+  margin: 1.6em 0 0.5em;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.post > h4 {
+  margin: 1.5em 0 0.4em;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.post > :first-child {
+  margin-top: 0;
+}
+
+.post ul:not([class]) {
+  padding-left: 1.1em;
+  list-style: disc;
+}
+
+.post ol:not([class]) {
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+
+.post li {
+  margin-bottom: 0.45em;
+}
+
+.post li > ul,
+.post li > ol {
+  margin-top: 0.45em;
+}
+
+.post li::marker {
+  color: var(--lw-muted);
+}
+
+.post strong {
+  font-weight: 600;
+}
+
+.post > blockquote {
+  padding-left: 1.4em;
+  font-style: italic;
+  color: var(--lw-muted);
+}
+
+.post > blockquote > p + p {
+  margin-top: 0.7em;
+}
+
+.post > hr {
+  width: 96px;
+  margin: 2.4em auto;
+  border: 0;
+  border-top: 1px solid var(--lw-underline);
+}
+
+.post > p > img,
+.post > img,
+.post > video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.4em auto;
+  border-radius: 4px;
+}
+
+.post :not(pre) > code {
+  font: 0.76em var(--lw-mono);
+  overflow-wrap: anywhere;
+}
+
+.post pre {
+  margin: 0 0 1.35em;
+  padding: 18px 20px;
+  overflow-x: auto;
   border: 1px solid var(--lw-code-border);
-  border-radius: 0.375rem;
+  border-radius: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--lw-bar) transparent;
+  font: 13.5px/1.65 var(--lw-mono);
+  font-variant-ligatures: none;
 }
 
-/* Shiki dual-theme:
-   Light mode → Shiki writes color directly as inline style; no override needed.
-   Dark mode  → override inline color with the --shiki-dark CSS variable. */
-
-html.dark pre.astro-code {
-  background-color: #18182a !important;
-  border-color: #2e2e42 !important;
-  color: var(--shiki-dark) !important;
+.post pre code {
+  font: inherit;
 }
 
+/* Shiki writes its colours inline: light directly, dark as custom properties. */
+.post pre.astro-code {
+  background-color: var(--lw-code-bg) !important;
+}
+
+html.dark pre.astro-code,
 html.dark pre.astro-code span {
   color: var(--shiki-dark) !important;
   font-style: var(--shiki-dark-font-style) !important;
 }
 
-html.dark .prose.prose-slate {
-  --tw-prose-body: #cdd6f4;
-  --tw-prose-headings: #cdd6f4;
-  --tw-prose-lead: #a6adc8;
-  --tw-prose-links: #89b4fa;
-  --tw-prose-bold: #cdd6f4;
-  --tw-prose-counters: #a6adc8;
-  --tw-prose-bullets: #6c7086;
-  --tw-prose-hr: #45475a;
-  --tw-prose-quotes: #cba6f7;
-  --tw-prose-quote-borders: #45475a;
-  --tw-prose-captions: #a6adc8;
-  --tw-prose-code: #cdd6f4;
-  --tw-prose-pre-code: #cdd6f4;
-  --tw-prose-pre-bg: #313244;
-  --tw-prose-th-borders: #45475a;
-  --tw-prose-td-borders: #313244;
+.table-wrap {
+  margin: 0 0 1.35em;
+  overflow-x: auto;
 }
 
-/* Ensure prose headings, body, and links actually use the overridden variables */
-html.dark .prose.prose-slate h1,
-html.dark .prose.prose-slate h2,
-html.dark .prose.prose-slate h3,
-html.dark .prose.prose-slate h4,
-html.dark .prose.prose-slate h5,
-html.dark .prose.prose-slate h6 {
-  color: #cdd6f4;
+.post table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 20px;
+  line-height: 1.3;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-html.dark .prose.prose-slate p,
-html.dark .prose.prose-slate li,
-html.dark .prose.prose-slate blockquote,
-html.dark .prose.prose-slate strong {
-  color: #cdd6f4;
+.post th,
+.post td {
+  padding: 8px 0 8px 16px;
+  border-top: 1px solid var(--lw-border);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
 }
 
-html.dark .prose.prose-slate a {
-  color: #89b4fa;
+.post th:first-child,
+.post td:first-child {
+  padding-left: 0;
 }
 
-html.dark .prose.prose-slate th {
-  color: #cdd6f4;
+.post td code {
+  white-space: nowrap;
 }
 
-html.dark ::selection {
-  color: #cdd6f4;
-  background-color: #45475a;
+.post .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.post thead th {
+  border-top: 0;
+  font-style: italic;
+}
+
+/* A note about a table, set in the margin beside it. */
+.side {
+  position: absolute;
+  left: calc(100% + 40px);
+  width: 220px;
+  padding-top: 8px;
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--lw-muted);
+}
+
+.post > figure {
+  margin: 1.6em 0;
+  font-family: var(--lw-sans);
+}
+
+.post > figure figcaption {
+  padding-top: 10px;
+  font: 18px/1.4 var(--lw-serif);
+  color: var(--lw-muted);
+}
+
+.post > figure [fill="#2a78d6"] {
+  fill: var(--lw-link);
+}
+
+.copy-code {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--lw-muted);
+}
+
+.copy-code:hover,
+.copy-code[data-copied] {
+  color: var(--lw-link);
+}
+
+@media (max-width: 1240px) {
+  .post-cols {
+    grid-template-columns: minmax(0, 660px);
+    justify-content: center;
+  }
+
+  .post-main {
+    grid-column: 1;
+  }
+
+  .toc {
+    display: none;
+  }
+
+  .side {
+    position: static;
+    width: auto;
+    padding: 0 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ── Trace diagram (blog: inside-cursor-agent-traces) ── */
@@ -166,7 +563,7 @@ html.dark ::selection {
   border: 1px solid #d4c9b8;
   border-radius: 8px;
   overflow: hidden;
-  font-family: 'DM Mono', 'Fira Mono', monospace;
+  font-family: var(--lw-mono);
 }
 
 .trace-header {
@@ -176,7 +573,7 @@ html.dark ::selection {
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8a7f6e;
+  color: #6b5f4d;
   display: flex;
   gap: 0.5rem;
   align-items: center;
@@ -200,7 +597,7 @@ html.dark ::selection {
 .trace-time {
   padding: 0.9rem 1rem 0.9rem 1.25rem;
   font-size: 0.65rem;
-  color: #9a8f7e;
+  color: #6b5f4d;
   border-right: 1px solid #e0d8cc;
   display: flex;
   flex-direction: column;
@@ -227,19 +624,19 @@ html.dark ::selection {
 }
 
 .trace-body .hi  { color: #b07f30; }
-.trace-body .dim { color: #a09880; }
+.trace-body .dim { color: #776b57; }
 .trace-body .ok  { color: #287a4a; }
 .trace-body .em  { color: #2c5fad; }
 .trace-body .ts  { color: #1f2937; }
 
 /* Dark mode overrides for trace */
 html.dark .trace {
-  border-color: #2e2e42;
+  border-color: #3d362c;
 }
 
 html.dark .trace-header {
-  background: #18182a;
-  color: #5a5a7a;
+  background: #1c1814;
+  color: #a99c85;
 }
 
 html.dark .trace-dot {
@@ -247,13 +644,13 @@ html.dark .trace-dot {
 }
 
 html.dark .trace-step {
-  background: #1c1c2e;
-  border-top-color: #252538;
+  background: #26211b;
+  border-top-color: #3a332a;
 }
 
 html.dark .trace-time {
-  color: #4a4a62;
-  border-right-color: #252538;
+  color: #8f836e;
+  border-right-color: #3a332a;
 }
 
 html.dark .trace-kind.user     { color: #6b90d4; }
@@ -262,44 +659,9 @@ html.dark .trace-kind.thinking { color: #c9a660; }
 html.dark .trace-kind.tool     { color: #6dc98a; }
 html.dark .trace-kind.data     { color: #c87a50; }
 
-html.dark .trace-body          { color: #9090b0; }
+html.dark .trace-body          { color: #bdb19b; }
 html.dark .trace-body .hi      { color: #c9a660; }
-html.dark .trace-body .dim     { color: #4a4a62; }
+html.dark .trace-body .dim     { color: #8f836e; }
 html.dark .trace-body .ok      { color: #6dc98a; }
 html.dark .trace-body .em      { color: #6b90d4; }
 html.dark .trace-body .ts      { color: #dbd5c0; }
-
-/* Post illustrations. The files have white paper, so multiplying them lets the
-   page background show through; dark mode puts them on their own cream sheet. */
-.post-cover {
-  margin: 1.5rem 0 2rem;
-}
-
-.post-thumb {
-  display: block;
-  flex: none;
-  width: 104px;
-  margin-top: 0.25rem;
-}
-
-@media (min-width: 640px) {
-  .post-thumb {
-    width: 176px;
-  }
-}
-
-.post-cover img,
-.post-thumb img {
-  display: block;
-  width: 100%;
-  height: auto;
-  mix-blend-mode: multiply;
-}
-
-html.dark .post-cover,
-html.dark .post-thumb {
-  background: #f5e8d5;
-  border-radius: 6px;
-  overflow: hidden;
-  isolation: isolate;
-}
