@@ -43,8 +43,8 @@ const path = Astro.url.pathname.replace(/\/$/, "");
     <meta property="og:title" content={title} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={Astro.url} />
-    <meta property="og:image" content={ogImage || "/preview.png"} />
-    {ogImage && <meta name="twitter:card" content="summary_large_image" />}
+    <meta property="og:image" content={ogImage ?? new URL("/open-graph/site.jpg", Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="google-site-verification" content="xcfPLYm2QbAGmBNI4r4k6BEDQnTpTWgWtsltzZvl7cE" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
