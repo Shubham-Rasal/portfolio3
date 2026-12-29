@@ -38,6 +38,7 @@ SHADOWED = {
     "web3compass-byos-experience": 0.75,
     "database-choice-for-toy-blockchain": 0.68,
     "stop-fixing-the-codebase-fix-the-agent": 0.62,
+    "page-table-fine-tuning": 0.7,
 }
 # Rows that close off a shape left open at the bottom of the sheet (y, x from, x to).
 SEALS = {"on-reasoning": (880, 600, 1010)}

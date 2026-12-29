@@ -46,3 +46,29 @@ def s32():  # Fix the agent: the clockwork bird on the bench, opened up
     sc=[(1420,835),(1465,812),(1500,846),(640,808),(890,858)]
     for x,y in sc: c=circle(x,y,9,7); solid_(a,c,'ochre',1.1); outline(a,[c,[(x-6,y-3),(x+6,y+3)]],1.2)
     nt=[(1185,130),(1235,95),(1310,150)]; q=a.pen(a=.95); [q.line(P,2.2,.1) for x,y,s in ((1200,205,1),(1275,150,1.25)) for P in ([(x+9*s,y),(x+9*s,y-52*s)],[(x+9*s,y-52*s),(x+46*s,y-60*s)],[(x+46*s,y-60*s),(x+46*s,y-8*s)])]; q.flush(); no=[circle(x+dx*s,y+dy*s,11*s,8*s,-20) for x,y,s in ((1200,205,1),(1275,150,1.25)) for dx,dy in ((0,2),(37,-6))]; a.wash(many(no),'night',1.8,ragged=.4); outline(a,no,1.2); return a
+
+def s33():  # Page-table fine-tuning: the book stays the same, two of its pages trade places
+    a=Art(33); r=a.r; a.glaze(circle(800,330,600,290),'teal',.32,ragged=70,soft=22,blooms=4,grad=smooth(10,120,YY)); a.glaze(circle(800,700,640,140),'ochre',.32,ragged=60,soft=20); a.draft([(800,330,250),(800,330,340)],[[(800,20),(800,640)],[(300,330),(1300,330)]],a=.4)
+    top=lambda s:spline([(800,600),(800+s*120,540),(800+s*300,536),(800+s*520,580)],14); bot=lambda s:spline([(800,812),(800+s*120,752),(800+s*310,750),(800+s*580,796)],14)
+    cv=np.array([(255,604),(1345,604),(1420,826),(800,848),(180,826)]); a.wash(cv+np.array([0,16]),'umber',.6,ragged=5,soft=12); solid_(a,cv,'indigo',1.2); outline(a,[cv],2)
+    cs=['coral','teal','ochre','slate']; hole={-1:(2,1),1:(3,2)}; slots={}
+    for s in (-1,1):
+        for k in range(4,-1,-1): pg=np.vstack([top(s)+[0,k*5],(bot(s)+[0,k*5])[::-1]]); a.lift(poly(pg)); a.wash(pg,'ochre',.16+.03*k,ragged=.4); outline(a,[pg],1.1 if k else 1.8)
+        a.wash(poly(pg)*np.exp(-np.abs(XX-800)/55),'umber',.75,ragged=0,edge=0); T,B=top(s),bot(s); p=lambda u,v:T[int(round(u*(len(T)-1)))]*(1-v)+B[int(round(u*(len(B)-1)))]*v; lines=[]
+        for i in range(6):
+            for j in range(4):
+                u,v=.13+i*.137,.09+j*.215; c=[p(u+.112*t,v) for t in np.linspace(0,1,6)]+[p(u+.112*t,v+.165) for t in np.linspace(1,0,6)]
+                if (i,j)==hole[s]: slots[s]=c; continue
+                solid_(a,c,'slate',.28,ragged=.4,edge=.5); lines.append(c)
+        outline(a,lines,1.)
+        a.wash(slots[s],'night',1.7,ragged=.4); outline(a,[slots[s]],1.8)
+    # the two loose pages, crossing over the book, each bound for the other's place
+    sheets=[]
+    for x,y,t,c in ((585,300,-.2,'coral'),(1015,235,.17,'teal')):
+        f=place(x,y,1.,t); e=lambda v,b:[(u,v+b*np.sin((u+112)/224*np.pi)) for u in np.linspace(-112,112,14)]; P=f(e(-76,-16)+e(76,-16)[::-1]); a.wash(P+np.array([12,20]),'umber',.4,ragged=3,soft=11); solid_(a,P,c,.95,vs=80); a.wash(poly(P)*smooth(-20,110,(XX-x)*.8+(YY-y)),'umber',.35,ragged=1,edge=0); q=a.pen(a=.95)
+        for v in range(-44,60,22): q.line(f([(u,v-14*np.sin((u+112)/224*np.pi)) for u in np.linspace(-86,86-(40 if v==44 else r.uniform(0,18)),14)]),1.7,.5)
+        q.line(P,2.1,.3,closed=True); q.flush(); sheets.append((x,y))
+    L,R=np.mean(slots[-1],0),np.mean(slots[1],0); q=a.pen('rust',1.25); q2=a.pen('deep',1.25)
+    for pen,pts in ((q,[(648,398),(730,470),(900,500),(R[0]-12,R[1]-20)]),(q2,[(948,330),(870,430),(700,470),(L[0]+14,L[1]-20)])):
+        c=spline(pts,24); pen.line(c,2.6,.4,dash=(22,12)); d=c[-1]-c[-6]; d/=np.hypot(*d); n=np.array([-d[1],d[0]]); [pen.line([c[-1],c[-1]-d*24+n*z*13],2.8,.2) for z in (-1,1)]
+    q.flush(); q2.flush(); a.splat(800,180,200,36,'ochre',.6,6); return a
